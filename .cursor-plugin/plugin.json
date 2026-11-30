@@ -1,0 +1,36 @@
+{
+  "name": "lazyads",
+  "displayName": "Lazy Ads",
+  "version": "1.0.0",
+  "description": "Manage ad campaigns on Meta, Google, TikTok, LinkedIn, Reddit, Apple, Bing, ChatGPT, and Snapchat Ads through the hosted Lazy Ads MCP server, with a workflow skill.",
+  "author": {
+    "name": "Lazy Ads",
+    "email": "cameron@lazyads.ai"
+  },
+  "homepage": "https://lazyads.ai",
+  "repository": "https://github.com/camerondwills/lazyads-mcp",
+  "license": "MIT",
+  "keywords": [
+    "ads",
+    "meta-ads",
+    "google-ads",
+    "tiktok-ads",
+    "marketing",
+    "mcp"
+  ],
+  "logo": "assets/icon.png",
+  "skills": "./skills/",
+  "mcpServers": "./mcp.json",
+  "variables": {
+    "type": "object",
+    "properties": {
+      "LAZY_ADS_API_KEY": {
+        "type": "string",
+        "title": "Lazy Ads API key",
+        "description": "Create a key in the Lazy Ads dashboard: lazyads.ai dashboard > API keys.",
+        "secret": true
+      }
+    },
+    "required": ["LAZY_ADS_API_KEY"]
+  }
+}

@@ -1,17 +1,38 @@
-# LazyAds for Hermes (and every other MCP client)
+# Lazy Ads MCP
 
 ![Lazy Ads](assets/banner.png)
 
-Public listing for the [Lazy Ads](https://lazyads.ai) MCP server, packaged as a
-[Hermes Agent](https://hermes-agent.nousresearch.com) plugin.
+Public listing for the [Lazy Ads](https://lazyads.ai) MCP server. The same package
+loads in Cursor, Grok Bot, and [Hermes Agent](https://hermes-agent.nousresearch.com),
+and in any other client that speaks [Agent Plugins v1](https://agent-plugins.org/specification) or MCP.
 
-Connect Hermes, Claude, Cursor and any MCP-compatible client to your ad accounts across Meta
+Connect Cursor, Grok Bot, Hermes, Claude, and any MCP-compatible client to your ad accounts across Meta
 (Facebook + Instagram), Google, TikTok, LinkedIn, Reddit, Apple, Bing, ChatGPT and Snapchat, through one
 hosted MCP connection and one API key.
 
-This repository is documentation plus a portable
-[Agent Plugins v1](https://agent-plugins.org/specification) package. It does not contain product source
-code and ships no executable code: `plugin.json`, `mcp.json` and `skills/lazyads/SKILL.md`.
+This repository is documentation plus the plugin package. It does not contain product source
+code and ships no executable code: root `plugin.json` (Agent Plugins v1, including the Hermes
+extension), `.cursor-plugin/plugin.json` (Cursor and Grok Bot), `mcp.json`, and
+`skills/lazyads/SKILL.md`.
+
+## Install in Cursor and Grok Bot
+
+Create an API key in the Lazy Ads dashboard: [lazyads.ai dashboard > API keys](https://lazyads.ai/dashboard/settings?tab=api)
+(any paid plan: **BYOA** for the bridge, **Starter and above** for the full suite with Lazy Ads
+AI). Connect your ad accounts in the same dashboard. The plugin declares `LAZY_ADS_API_KEY` as a
+secret and sends `Authorization: Bearer ${LAZY_ADS_API_KEY}` to `https://mcp.lazyads.ai/mcp`.
+The value stays in the client. This repository does not contain it.
+
+**Cursor.** Install Lazy Ads from the marketplace (Customize). Set `LAZY_ADS_API_KEY` when Cursor
+asks for plugin variables, or later under Plugins → Configure. To try this repo before it is
+listed, copy it to `~/.cursor/plugins/local/lazyads` and reload Cursor.
+
+**Grok Bot.** After the listing is approved, open Connect apps, search for Lazy Ads, and add it.
+When Grok Bot asks for the API key, enter it in the secure secret card. Do not paste the key into
+chat. On a Team Bot, add a secret named `LAZY_ADS_API_KEY`.
+
+A manual MCP entry, without the plugin, is in [Other MCP clients](#other-mcp-clients) below. The
+`la_your_api_key` string in those examples is a placeholder, not a key.
 
 ## Install in Hermes
 
@@ -72,18 +93,22 @@ What this plugin does on your machine and with your data:
 
 - **Network.** Every tool call is an HTTPS request to `mcp.lazyads.ai` (Lazy Ads, which in turn talks to
   the ad platforms you connected in the dashboard). Nothing else is contacted.
-- **Credential.** One API key, read from `LAZY_ADS_API_KEY` through Hermes's own `${VAR}` resolution and
-  sent as an `Authorization: Bearer` header on each request. The plugin never reads files, keychains or
-  other credential stores, and the header is dropped on any cross-origin redirect.
-- **Spending.** The tools create and edit real campaigns that spend your ad budget. The plugin declares
-  `trust: untrusted` for the `lazyads` server, so Hermes prompts before every write-capable call. The
-  bundled skill still instructs the agent to confirm platform, objective, budget and targeting with
-  you before anything is created, published, un-paused or scaled, and to stay read-only in unattended
+- **Credential.** One API key, named `LAZY_ADS_API_KEY`. Cursor and Grok Bot take it as a plugin
+  secret and substitute `${LAZY_ADS_API_KEY}` into the request header. Hermes resolves the same
+  placeholder from its own config. The header is `Authorization: Bearer`. The plugin never reads
+  files, keychains, or other credential stores, and the header is dropped on any cross-origin redirect.
+- **Spending.** The tools create and edit real campaigns that spend your ad budget. On Hermes the
+  plugin declares `trust: untrusted` for the `lazyads` server, so Hermes asks before every
+  write-capable call. Cursor and Grok Bot use their own approval step before MCP tools run. The
+  bundled skill still instructs the agent to confirm platform, objective, budget, and targeting with
+  you before anything is created, published, un-paused, or scaled, and to stay read-only in unattended
   runs.
 - **No local processes.** No shell commands, no background processes, no telemetry, no self-update, no
-  files written outside Hermes's own plugin directories.
+  files written outside the client's own plugin directories.
 
-## Other MCP clients ([lazyads.ai/mcp#setup](https://lazyads.ai/mcp#setup))
+## Other MCP clients
+
+Copy-ready blocks for every client: [lazyads.ai/mcp#setup](https://lazyads.ai/mcp#setup).
 
 - **URL:** `https://mcp.lazyads.ai/mcp`
 - **Protocol:** MCP 2026-07-28 Streamable HTTP (stateless: no `initialize`, no `Mcp-Session-Id`)
@@ -108,8 +133,7 @@ Claude Code one-liner:
 Windsurf uses `serverUrl` instead of `url`. Gemini CLI uses `httpUrl`. VS Code uses `servers` with
 `"type": "http"`. Codex CLI reads `[mcp_servers.lazyads]` with `url` and
 `bearer_token_env_var = "LAZY_ADS_API_KEY"` from `~/.codex/config.toml`. Claude Desktop only launches
-local processes, so bridge it with `mcp-remote` and put the header in `env`. Copy-ready blocks for every
-client: https://lazyads.ai/mcp#setup
+local processes, so bridge it with `mcp-remote` and put the header in `env`.
 
 [`skills/lazyads/SKILL.md`](skills/lazyads/SKILL.md) is the skill skills.sh installs from this repository:
 

@@ -26,8 +26,9 @@ The live catalog with descriptions is at https://lazyads.ai/mcp#tools.
 
 ## Spend safety (read first)
 These tools create and edit real campaigns on real ad accounts, and a launched campaign spends the
-user's ad budget. The plugin declares `trust: untrusted` for the `lazyads` server, so Hermes
-prompts before every write-capable call. This checklist still applies:
+user's ad budget. On Hermes, the plugin declares `trust: untrusted` for the `lazyads` server, so
+Hermes asks before every write-capable call. Cursor and Grok Bot use their own approval step before
+MCP tools run. This checklist still applies on every client:
 - Before any tool that creates, publishes, un-pauses, or raises the budget of a campaign, ad set,
   or ad, state the platform, objective, daily budget and targeting, and wait for the user's
   explicit yes. Do not infer consent from an earlier, broader request.
@@ -37,20 +38,19 @@ prompts before every write-capable call. This checklist still applies:
 - Under cron or any unattended run, read and report only; never launch or raise spend.
 
 ## Setup
-This skill ships inside the `lazyads` Hermes plugin, which already declares the MCP server
+This skill ships with the `lazyads` plugin, which already declares the MCP server
 (`https://mcp.lazyads.ai/mcp`). Only the API key is needed:
 1. Sign up at https://lazyads.ai/pricing (BYOA for bridge-only, or Starter+ for full MCP).
 2. Connect your ad platform accounts in the Lazy Ads dashboard (ChatGPT Ads can also be connected with `connect_chatgpt_ads` using an Ads Manager API key; every other platform uses dashboard OAuth or BYO-key cards).
-3. Create an API key at Settings → API Keys (https://lazyads.ai/dashboard/settings?tab=api) and set it for Hermes:
-   ```
-   hermes config set LAZY_ADS_API_KEY la_your_api_key
-   ```
-   (or add `LAZY_ADS_API_KEY=la_your_api_key` to `~/.hermes/.env`).
-4. Enable the plugin and start a new session: `hermes plugins enable lazyads`.
+3. Create an API key at lazyads.ai dashboard > API keys (https://lazyads.ai/dashboard/settings?tab=api).
+4. Give the key to the client as `LAZY_ADS_API_KEY`. Do not paste it into chat or into a committed file.
+   - Cursor: install the marketplace plugin and set `LAZY_ADS_API_KEY` under Plugins → Configure. To try a local checkout, copy this repo to `~/.cursor/plugins/local/lazyads` and reload Cursor.
+   - Grok Bot: add Lazy Ads from Connect apps. Enter the key in the secure secret card. On a Team Bot, add a secret named `LAZY_ADS_API_KEY`.
+   - Hermes: `hermes config set LAZY_ADS_API_KEY la_your_api_key` (or add `LAZY_ADS_API_KEY=la_your_api_key` to `~/.hermes/.env`), then `hermes plugins enable lazyads` and start a new session.
 5. Confirm with "Which ad platforms am I connected to?" (`list_platform_connections`).
 
-Not using the plugin? Add the server by hand to `~/.hermes/config.yaml` with `trust: untrusted`, so
-Hermes prompts before write-capable calls:
+Not using the plugin? Add the server by hand. On Hermes, put this in `~/.hermes/config.yaml` with
+`trust: untrusted`, so Hermes asks before write-capable calls:
 ```yaml
 mcp_servers:
   lazyads:
@@ -59,6 +59,9 @@ mcp_servers:
       Authorization: "Bearer ${LAZY_ADS_API_KEY}"
     trust: untrusted
 ```
+
+On Cursor or Grok Bot, add the same URL with header `Authorization: Bearer ${LAZY_ADS_API_KEY}`
+in the client's MCP settings, and set `LAZY_ADS_API_KEY` there. Do not commit the key.
 
 ## When to Use This Skill
 Load when the user asks about:

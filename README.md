@@ -47,8 +47,8 @@ The plugin adds two things:
 - the hosted **LazyAds MCP server** (`https://mcp.lazyads.ai/mcp`, Streamable HTTP, MCP 2026-07-28), and
 - the **`lazyads` skill**, a workflow guide with a spend-safety checklist for the agent.
 
-Create the key at [Settings → API Keys](https://lazyads.ai/dashboard/settings?tab=api) in the Lazy Ads
-dashboard (any paid plan: **BYOA** for the bridge, **Starter and above** for the full suite with Lazy Ads
+Create the key at [the API keys page in your Lazy Ads dashboard](https://lazyads.ai/dashboard/settings?tab=api)
+(any paid plan: **BYOA** for the bridge, **Starter and above** for the full suite with Lazy Ads
 AI), and connect your ad accounts in the same dashboard. Start a new Hermes session, then ask *"Which ad
 platforms am I connected to?"* to confirm. Until `LAZY_ADS_API_KEY` is set Hermes refuses to start the server and
 names the missing variable; no request is sent.
@@ -112,7 +112,7 @@ Copy-ready blocks for every client: [lazyads.ai/mcp#setup](https://lazyads.ai/mc
 
 - **URL:** `https://mcp.lazyads.ai/mcp`
 - **Protocol:** MCP 2026-07-28 Streamable HTTP (stateless: no `initialize`, no `Mcp-Session-Id`)
-- **Auth:** API key from Lazy Ads → Settings → API Keys (any paid plan); `X-API-Key` is also accepted
+- **Auth:** API key from the API keys page in your Lazy Ads dashboard (any paid plan); `X-API-Key` is also accepted
 
 Cursor (`.cursor/mcp.json`) and Claude Code (`.mcp.json`):
 
@@ -161,6 +161,10 @@ Fixed monthly fee, bring your own ad accounts, not a cut of ad spend.
 - Pricing: https://lazyads.ai/pricing
 - Hermes: https://lazyads.ai/hermes
 - Blog: https://lazyads.ai/blog
+
+## Terms and privacy
+
+Use of Lazy Ads is governed by the [Lazy Ads Terms of Service](https://lazyads.ai/terms) and [Privacy Policy](https://lazyads.ai/privacy).
 
 ## License
 

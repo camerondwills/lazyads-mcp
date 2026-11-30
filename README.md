@@ -17,19 +17,19 @@ extension), `.cursor-plugin/plugin.json` (Cursor and Grok Bot), `mcp.json`, and
 
 ## Install in Cursor and Grok Bot
 
-Create an API key in the Lazy Ads dashboard: [lazyads.ai dashboard > API keys](https://lazyads.ai/dashboard/settings?tab=api)
+Create an API key in the Lazy Ads dashboard: [the API keys page in your Lazy Ads dashboard](https://lazyads.ai/dashboard/settings?tab=api)
 (any paid plan: **BYOA** for the bridge, **Starter and above** for the full suite with Lazy Ads
 AI). Connect your ad accounts in the same dashboard. The plugin declares `LAZY_ADS_API_KEY` as a
 secret and sends `Authorization: Bearer ${LAZY_ADS_API_KEY}` to `https://mcp.lazyads.ai/mcp`.
 The value stays in the client. This repository does not contain it.
 
-**Cursor.** Install Lazy Ads from the marketplace (Customize). Set `LAZY_ADS_API_KEY` when Cursor
-asks for plugin variables, or later under Plugins → Configure. To try this repo before it is
-listed, copy it to `~/.cursor/plugins/local/lazyads` and reload Cursor.
+**Cursor.** Add Lazy Ads from the plugin marketplace. Set `LAZY_ADS_API_KEY` when Cursor
+asks for plugin variables, or later under Configure in Cursor's Plugins settings. To try
+this repo before it is listed, copy it to `~/.cursor/plugins/local/lazyads` and reload Cursor.
 
-**Grok Bot.** After the listing is approved, open Connect apps, search for Lazy Ads, and add it.
-When Grok Bot asks for the API key, enter it in the secure secret card. Do not paste the key into
-chat. On a Team Bot, add a secret named `LAZY_ADS_API_KEY`.
+**Grok Bot.** Add Lazy Ads from the plugin marketplace. When Grok Bot asks for the API key,
+enter it in the secure secret card. Do not paste the key into chat. On a Team Bot, add a
+secret named `LAZY_ADS_API_KEY`.
 
 A manual MCP entry, without the plugin, is in [Other MCP clients](#other-mcp-clients) below. The
 `la_your_api_key` string in those examples is a placeholder, not a key.
@@ -99,7 +99,7 @@ What this plugin does on your machine and with your data:
   files, keychains, or other credential stores, and the header is dropped on any cross-origin redirect.
 - **Spending.** The tools create and edit real campaigns that spend your ad budget. On Hermes the
   plugin declares `trust: untrusted` for the `lazyads` server, so Hermes asks before every
-  write-capable call. Cursor and Grok Bot use their own approval step before MCP tools run. The
+  write-capable call. Cursor and Grok Bot apply their own approval settings to MCP tools. The
   bundled skill still instructs the agent to confirm platform, objective, budget, and targeting with
   you before anything is created, published, un-paused, or scaled, and to stay read-only in unattended
   runs.

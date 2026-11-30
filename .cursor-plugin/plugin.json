@@ -27,7 +27,7 @@
       "LAZY_ADS_API_KEY": {
         "type": "string",
         "title": "Lazy Ads API key",
-        "description": "Create a key in the Lazy Ads dashboard: lazyads.ai dashboard > API keys.",
+        "description": "Create a key in the Lazy Ads dashboard: the API keys page in your Lazy Ads dashboard.",
         "secret": true
       }
     },

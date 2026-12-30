@@ -1,6 +1,6 @@
 ---
 name: lazyads
-description: Manage ad campaigns on Meta, Google, TikTok, LinkedIn, Reddit, Apple, Bing, ChatGPT and Snapchat Ads through the hosted LazyAds MCP server. Create, import, edit, pause, sync and report on campaigns; Starter and above add Lazy Ads AI builds, creatives, optimisation and competitor intelligence. Use when the user asks about their ads, campaigns, spend, ROAS, audiences or conversion events.
+description: Manage ad campaigns on Meta, Google, TikTok, LinkedIn, Reddit, Apple, Bing, ChatGPT and Snapchat Ads through the hosted LazyAds MCP server. Create, import, edit, pause, sync and report on campaigns; Free accounts get read-only access. Starter and above add Lazy Ads AI builds, creatives and optimisation. Use when the user asks about their ads, campaigns, spend, ROAS, audiences or conversion events.
 license: MIT
 compatibility: Needs a LazyAds account with an API key in LAZY_ADS_API_KEY and ad accounts connected in the Lazy Ads dashboard. Network access to https://mcp.lazyads.ai.
 ---
@@ -15,12 +15,14 @@ wire each ad network separately.
 
 Endpoint: `https://mcp.lazyads.ai/mcp` (Streamable HTTP, MCP 2026-07-28, stateless: no session
 handshake). The plugin sends `Authorization: Bearer ${LAZY_ADS_API_KEY}` on every request.
-Per-key rate limits (1-minute window): BYOA 60, Starter 30, Growth 100, Scale 500, Enterprise 1000.
-Exceeding returns 429 with `Retry-After`.
+Paid per-key rate limits (1-minute window): BYOA 60, Starter 30, Growth 100, Scale 500.
+Exceeding these returns 429 with `Retry-After`.
+Free rate limits are per account, shared by all of its keys: 10 reads per minute and 200 reads per rolling 24 hours. Exceeding them returns a tool error.
 
-Two access modes:
+Three access modes:
+- **Free**: 18 read-only tools, listed below. Write and AI tools return an upgrade message and make no changes.
 - **Bridge (BYOA + every paid plan)**: 39 tools. Your agent supplies strategy and copy; LazyAds is the connector to ad accounts and syncs stats to the dashboard. Never spends Lazy Ads AI credits.
-- **Full MCP (Starter / Growth / Scale / Enterprise)**: 53 tools total. Bridge plus 14 Lazy Ads AI tools (campaign build, chat, creative generation, optimisation, competitor AI, activity log).
+- **Full MCP (Starter / Growth / Scale)**: the 39 bridge tools plus 12 Lazy Ads AI tools (51 tools). These cover campaign build, chat, creative generation, optimisation, automation, saved competitor analysis and activity log.
 
 The live catalog with descriptions is at https://lazyads.ai/mcp#tools.
 
@@ -34,18 +36,18 @@ MCP tools. This checklist still applies on every client:
   explicit yes. Do not infer consent from an earlier, broader request.
 - Run `check_platform_billing` before the first launch on an account.
 - Prefer creating in a paused state when the tool allows it, and tell the user it is paused.
-- Pausing, reading and syncing are safe to do without asking.
+- Pausing, reading and syncing are safe to do without asking. Free accounts can only read; pausing and syncing require a paid plan.
 - Under cron or any unattended run, read and report only; never launch or raise spend.
 
 ## Setup
 This skill ships with the `lazyads` plugin, which already declares the MCP server
 (`https://mcp.lazyads.ai/mcp`). Only the API key is needed:
-1. Sign up at https://lazyads.ai/pricing (BYOA for bridge-only, or Starter+ for full MCP).
-2. Connect your ad platform accounts in the Lazy Ads dashboard (ChatGPT Ads can also be connected with `connect_chatgpt_ads` using an Ads Manager API key; every other platform uses dashboard OAuth or BYO-key cards).
-3. Create an API key at the API keys page in your Lazy Ads dashboard (https://lazyads.ai/dashboard/settings?tab=api).
-4. Give the key to the client as `LAZY_ADS_API_KEY`. Do not paste it into chat or into a committed file.
-   - Cursor: install the marketplace plugin and set `LAZY_ADS_API_KEY` under Configure in Cursor's Plugins settings. To try a local checkout, copy this repo to `~/.cursor/plugins/local/lazyads` and reload Cursor.
-   - Grok Bot: add Lazy Ads from the plugin marketplace. Enter the key in the secure secret card. On a Team Bot, add a secret named `LAZY_ADS_API_KEY`.
+1. Sign up at https://lazyads.ai/pricing (Free for 18 read-only tools, BYOA for bridge-only, or Starter+ for full MCP).
+2. Connect your ad platform accounts in the Lazy Ads dashboard (on paid plans, ChatGPT Ads can also be connected with `connect_chatgpt_ads` using an Ads Manager API key; every other platform uses dashboard OAuth or BYO-key cards).
+3. Create an API key under Settings, then API Keys, by clicking Generate (https://lazyads.ai/dashboard/settings?tab=api). Free accounts can create a key too.
+4. Connect the client with the key. Do not paste the key into chat or into a committed file.
+   - Cursor: add `https://mcp.lazyads.ai/mcp` to `.cursor/mcp.json` or `~/.cursor/mcp.json` with header `Authorization: Bearer ${env:LAZY_ADS_API_KEY}`, and set `LAZY_ADS_API_KEY` in Cursor's environment.
+   - Grok Bot: add a custom MCP connector with URL `https://mcp.lazyads.ai/mcp` and custom header `Authorization: Bearer <api-key>`.
    - Hermes: `hermes config set LAZY_ADS_API_KEY la_your_api_key` (or add `LAZY_ADS_API_KEY=la_your_api_key` to `~/.hermes/.env`), then `hermes plugins enable lazyads` and start a new session.
 5. Confirm with "Which ad platforms am I connected to?" (`list_platform_connections`).
 
@@ -60,8 +62,7 @@ mcp_servers:
     trust: untrusted
 ```
 
-On Cursor or Grok Bot, add the same URL with header `Authorization: Bearer ${LAZY_ADS_API_KEY}`
-in the client's MCP settings, and set `LAZY_ADS_API_KEY` there. Do not commit the key.
+On Cursor or Grok Bot, use the manual connection steps in Setup above. Do not commit the key.
 
 ## When to Use This Skill
 Load when the user asks about:
@@ -70,9 +71,15 @@ Load when the user asks about:
 - Syncing live platform metrics into the Lazy Ads dashboard
 - Ad-set level controls: budgets, bids, targeting, keywords, name, end date
 - Post-create live ad edits (`update_ad`): copy, destination URL, Meta url_tags (fails instead of a silent DB-only write)
-- Ad creative (browse/attach on any paid plan; generate/score on full MCP)
-- Competitor ad activity (full MCP for Ad Library search and AI analysis)
+- Ad creative (browse on all plans; attach on paid plans; generate/score on full MCP)
 - Whether an ad account can spend (`check_platform_billing`)
+
+## Free Tools (18 read-only)
+- Accounts and campaigns: `list_live_platform_campaigns`, `list_campaigns`, `get_ad_details`, `list_platform_connections`, `check_platform_billing`, `get_recent_notifications`
+- Reports: `get_campaign_performance`, `get_ad_spend_summary`, `get_breakdown_data`, `get_best_performing_creative`, `compare_campaigns`
+- Creatives, audiences and account signals: `list_creatives`, `list_audiences`, `get_account_signals`, `list_platform_audiences`, `list_conversion_events`
+- Activity: `get_ai_activity`, `list_activity`
+- On Free, use only these tools. Do not create, import, sync, pause or edit anything, and do not call Lazy Ads AI tools. If the user asks for one of those actions, tell them it needs a paid plan.
 
 ## Bridge MCP Tools (BYOA-safe, 39)
 ### Create and publish
@@ -96,7 +103,7 @@ Load when the user asks about:
 - `update_ad_set_targeting`: live audience targeting including Meta Advantage+ / `advantageAudience`. Meta placement pins are preferences, not a hard exclusion
 - `update_ad_set_bid`: manual bid on LinkedIn, TikTok, ChatGPT, or Snapchat (null = LinkedIn auto bid)
 - `add_ad_set_keywords`: Google / Bing / Apple search keywords with match types
-- `update_ad`: live copy, destination URL, and Meta `url_tags` / UTMs (fails instead of DB-only when the platform cannot apply the change)
+- `update_ad`: live copy (Google Ads Search campaigns only), destination URL, and Meta `url_tags` / UTMs (fails instead of DB-only when the platform cannot apply the change)
 - `update_ad_set`: rename an ad set or set its end date (Meta/TikTok end dates)
 
 ### Analytics
@@ -120,9 +127,9 @@ Load when the user asks about:
 3. Meta: `create_meta_ad_creative`, then `create_manual_ad`; others: `create_manual_ad` with `imageUrl`
 4. `sync_campaign_performance` so the Lazy Ads dashboard shows spend/ROAS without logging into each ads manager
 
-## Full MCP Tools (Starter+, adds 14)
+## Full MCP Tools (Starter+, adds 12)
 ### Campaign build and automation
-- `build_ai_campaign`: trigger a full Lazy Ads AI campaign build. Same options as the dashboard and REST `POST /api/v1/campaigns/build`: `platforms`, `dailyBudgetUsd`, `objectiveOverride`, `creativeMix` (`ai_decide` | `images_only` | `videos_only` | `images_and_videos` | `existing`), `preferredCreativeIds`, `preferredPagePostId`, `socialContentIds`, `referenceCreativeIds`, `customInstructions`, `skipCompetitorAnalysis`, `confirmNotPolitical`.
+- `build_ai_campaign`: trigger a full Lazy Ads AI campaign build. Same options as the dashboard and REST `POST /api/v1/campaigns/build`: `platforms`, `dailyBudgetUsd`, `objectiveOverride`, `creativeMix` (`ai_decide` | `images_only` | `videos_only` | `images_and_videos` | `existing`), `preferredCreativeIds`, `preferredPagePostId`, `socialContentIds`, `referenceCreativeIds`, `customInstructions`, `confirmNotPolitical`.
 - `get_campaign_build_status`: poll build progress (2 to 5 minutes)
 - `set_campaign_automation`: toggle Tracking (dashboard + analysis) and Management (optimizer may edit) on a campaign
 
@@ -133,10 +140,13 @@ Load when the user asks about:
 - `generate_creative`: AI image/video generation (credits + quota enforced)
 - `get_audience_suggestions`: AI targeting from a description
 
-### Competitor intelligence
-- `list_competitors` / `search_competitor_ads` / `get_competitor_analysis` / `scan_competitor_ads`
+### Saved competitor analysis
+- `list_competitors`: list the competitors tracked in the Lazy Ads dashboard
+- `get_competitor_analysis`: read stored analysis for tracked competitors. Omit `competitorName` for all of them.
 
-### Activity
+These two tools only read saved data. Live competitor ad search and scans are not available through MCP.
+
+### Activity (also available on Free)
 - `get_ai_activity`: recent Lazy Ads AI tasks
 - `list_activity`: searchable user-facing log: credit charges and campaign/ad-set/ad changes
 
@@ -160,7 +170,7 @@ Load when the user asks about:
 
 ### Morning Campaign Review
 "Check my campaigns: anything I should be worried about today?"
-`list_campaigns` + `get_campaign_performance` (+ `get_breakdown_data` for the outlier)
+`list_campaigns` + `get_campaign_performance` (+ `get_breakdown_data` for the outlier). Available on all plans, including Free.
 
 ### Pause Underperformers
 "Pause any campaigns where CPA is more than 2× my target for 3+ days"
@@ -168,14 +178,15 @@ Identify via performance tools, then `pause_resume_campaign` / `pause_resume_ad_
 
 ### Edit a live ad or ad set
 "Rename the Summer Sale ad set and change the headline plus landing URL on the winning ad."
-`update_ad_set` (name / end date), then `update_ad` (copy, destination URL, Meta `url_tags`). Both fail instead of a silent DB-only write when the platform cannot apply the field.
+`update_ad_set` (name / end date), then `update_ad` (copy, destination URL, Meta `url_tags`). On Google Ads, live ad-copy edits are Search only. Both fail instead of a silent DB-only write when the platform cannot apply the field.
 
 ### Full MCP: AI Campaign Build
 "Build me a Meta campaign for my best-selling product with $50/day budget"
 `build_ai_campaign` + `get_campaign_build_status` (Starter+ only)
 
 ## Pitfalls
-- BYOA cannot call Lazy Ads AI tools (`build_ai_campaign`, `chat_with_lazy_ads`, `generate_creative`, `scan_competitor_ads`, etc.); the server answers with a plan error, not an OpenRouter error
+- Free accounts are read-only. Importing and syncing are paid-plan actions.
+- BYOA cannot call Lazy Ads AI tools (`build_ai_campaign`, `chat_with_lazy_ads`, `generate_creative`, etc.); the server answers with a plan error, not an OpenRouter error
 - Bridge create/update requires a connected platform account in the dashboard; run `check_platform_billing` before launching spend
 - `update_ad` and `update_ad_set` write the live platform when supported. Published entities fail instead of a silent DB-only write when the API cannot apply the field.
 - Campaign builds (full MCP) take 2 to 5 minutes: poll with `get_campaign_build_status`

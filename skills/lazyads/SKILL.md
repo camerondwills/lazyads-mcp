@@ -22,7 +22,7 @@ Free rate limits are per account, shared by all of its keys: 10 reads per minute
 Three access modes:
 - **Free**: 18 read-only tools, listed below. Write and AI tools return an upgrade message and make no changes.
 - **Bridge (BYOA + every paid plan)**: 39 tools. Your agent supplies strategy and copy; LazyAds is the connector to ad accounts and syncs stats to the dashboard. Never spends Lazy Ads AI credits.
-- **Full MCP (Starter / Growth / Scale)**: the 39 bridge tools plus the 10 Lazy Ads AI tools described below (49 tools described in this skill). These cover campaign build, chat, creative generation, optimisation, automation and activity log.
+- **Full MCP (Starter / Growth / Scale)**: the 39 bridge tools plus 12 Lazy Ads AI tools (51 tools). These cover campaign build, chat, creative generation, optimisation, automation, saved competitor analysis and activity log.
 
 The live catalog with descriptions is at https://lazyads.ai/mcp#tools.
 
@@ -127,7 +127,7 @@ Load when the user asks about:
 3. Meta: `create_meta_ad_creative`, then `create_manual_ad`; others: `create_manual_ad` with `imageUrl`
 4. `sync_campaign_performance` so the Lazy Ads dashboard shows spend/ROAS without logging into each ads manager
 
-## Full MCP Tools (Starter+, adds 10 described below)
+## Full MCP Tools (Starter+, adds 12)
 ### Campaign build and automation
 - `build_ai_campaign`: trigger a full Lazy Ads AI campaign build. Same options as the dashboard and REST `POST /api/v1/campaigns/build`: `platforms`, `dailyBudgetUsd`, `objectiveOverride`, `creativeMix` (`ai_decide` | `images_only` | `videos_only` | `images_and_videos` | `existing`), `preferredCreativeIds`, `preferredPagePostId`, `socialContentIds`, `referenceCreativeIds`, `customInstructions`, `confirmNotPolitical`.
 - `get_campaign_build_status`: poll build progress (2 to 5 minutes)
@@ -140,7 +140,13 @@ Load when the user asks about:
 - `generate_creative`: AI image/video generation (credits + quota enforced)
 - `get_audience_suggestions`: AI targeting from a description
 
-### Activity
+### Saved competitor analysis
+- `list_competitors`: list the competitors tracked in the Lazy Ads dashboard
+- `get_competitor_analysis`: read stored analysis for tracked competitors. Omit `competitorName` for all of them.
+
+These two tools only read saved data. Live competitor ad search and scans are not available through MCP.
+
+### Activity (also available on Free)
 - `get_ai_activity`: recent Lazy Ads AI tasks
 - `list_activity`: searchable user-facing log: credit charges and campaign/ad-set/ad changes
 

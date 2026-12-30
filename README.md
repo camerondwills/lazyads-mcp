@@ -123,6 +123,7 @@ Cursor (`.cursor/mcp.json`) and Claude Code (`.mcp.json`):
 {
   "mcpServers": {
     "lazyads": {
+      "type": "http",
       "url": "https://mcp.lazyads.ai/mcp",
       "headers": { "Authorization": "Bearer la_your_api_key" }
     }

@@ -1,43 +1,55 @@
 # Lazy Ads MCP
 
-![Lazy Ads](assets/banner.png)
+Connect your own AI agent to Google Ads and Meta Ads through one hosted MCP connection and one API key. The nine ad networks are Google Ads, Meta Ads (Facebook + Instagram), TikTok Ads, LinkedIn Ads, Reddit Ads, Apple Ads, Microsoft Ads (Bing), ChatGPT Ads, and Snapchat Ads.
 
-Public listing for the [Lazy Ads](https://lazyads.ai) MCP server. The same package
-loads in Cursor, Grok Bot, and [Hermes Agent](https://hermes-agent.nousresearch.com),
-and in any other client that speaks [Agent Plugins v1](https://agent-plugins.org/specification) or MCP.
+Lazy Ads is an AI media buyer that plans, builds and manages paid ad campaigns across nine ad networks including Meta, in your own ad accounts.
 
-Connect Cursor, Grok Bot, Hermes, Claude, and any MCP-compatible client to your ad accounts across Meta
-(Facebook + Instagram), Google, TikTok, LinkedIn, Reddit, Apple, Bing, ChatGPT and Snapchat, through one
-hosted MCP connection and one API key.
+Connect from Cursor, Grok Bot, and Hermes Agent, or any other MCP client. Claude Code and Claude Desktop setup is also documented at [lazyads.ai/mcp#setup](https://lazyads.ai/mcp#setup).
+
+## Google Ads and Meta Ads
+
+- **Google Ads:** On paid plans, your agent can create Search, Performance Max, and Display campaigns paused. It can also add search keywords, change budgets, and pause or resume campaigns, ad groups, and ads. Editing live ad copy is available for Search campaigns only.
+- **Meta Ads:** On paid plans, your agent can create Facebook and Instagram campaigns, ad sets, creatives, and ads. It can change budgets, audience targeting, ad copy, destination URLs, and tracking parameters, or pause and resume campaigns, ad sets, and ads.
+- **Reporting:** Every plan, including Free, can read spend, clicks, conversions, CPA, and ROAS for connected accounts.
+
+Direct MCP writes apply immediately on every paid plan, as do chat writes on Starter and above. Review First gates only Lazy Ads AI proposals.
+
+## Plans and tools
+
+| Plan | MCP access |
+| --- | --- |
+| Free | 18 read-only MCP tools for your ad accounts, campaigns, and reports. Write and AI tools return an upgrade message. |
+| BYOA (Bring Your Own Agent) | 39 bridge tools; your agent supplies strategy and copy. Optional monthly spend cap that blocks MCP agent budget increases. No Lazy Ads AI. |
+| Starter, Growth, Scale | 51 tools: the 39 bridge tools plus 12 Lazy Ads AI tools |
 
 This repository is documentation plus the plugin package. It does not contain product source
 code and ships no executable code: root `plugin.json` (Agent Plugins v1, including the Hermes
 extension), `.cursor-plugin/plugin.json` (Cursor and Grok Bot), `mcp.json`, and
 `skills/lazyads/SKILL.md`.
 
-## Install in Cursor and Grok Bot
+## Connect Cursor and Grok Bot
 
-Create an API key in the Lazy Ads dashboard: [the API keys page in your Lazy Ads dashboard](https://lazyads.ai/dashboard/settings?tab=api)
-(any paid plan: **BYOA** for the bridge, **Starter and above** for the full suite with Lazy Ads
-AI). Connect your ad accounts in the same dashboard. The plugin declares `LAZY_ADS_API_KEY` as a
-secret and sends `Authorization: Bearer ${LAZY_ADS_API_KEY}` to `https://mcp.lazyads.ai/mcp`.
-The value stays in the client. This repository does not contain it.
+Create an API key in the Lazy Ads dashboard under Settings, then API Keys, by clicking Generate ([open API Keys](https://lazyads.ai/dashboard/settings?tab=api)). Connect your ad accounts in the same dashboard.
 
-**Cursor.** Add Lazy Ads from the plugin marketplace. Set `LAZY_ADS_API_KEY` when Cursor
-asks for plugin variables, or later under Configure in Cursor's Plugins settings. To try
-this repo before it is listed, copy it to `~/.cursor/plugins/local/lazyads` and reload Cursor.
+**Cursor.** Add this to `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global). Set `LAZY_ADS_API_KEY` in the environment Cursor starts with, so the key itself stays out of the file.
 
-**Grok Bot.** Add Lazy Ads from the plugin marketplace. When Grok Bot asks for the API key,
-enter it in the secure secret card. Do not paste the key into chat. On a Team Bot, add a
-secret named `LAZY_ADS_API_KEY`.
+```json
+{
+  "mcpServers": {
+    "lazyads": {
+      "url": "https://mcp.lazyads.ai/mcp",
+      "headers": { "Authorization": "Bearer ${env:LAZY_ADS_API_KEY}" }
+    }
+  }
+}
+```
 
-A manual MCP entry, without the plugin, is in [Other MCP clients](#other-mcp-clients) below. The
-`la_your_api_key` string in those examples is a placeholder, not a key.
+**Grok Bot.** Add a custom MCP connector with the URL `https://mcp.lazyads.ai/mcp` and the custom header `Authorization: Bearer <api-key>`, using the key you created. Do not paste the key into chat.
 
 ## Install in Hermes
 
 ```bash
-hermes plugins install lazyads
+hermes plugins install camerondwills/lazyads-mcp
 hermes config set LAZY_ADS_API_KEY la_your_api_key
 hermes plugins enable lazyads
 ```
@@ -47,16 +59,13 @@ The plugin adds two things:
 - the hosted **LazyAds MCP server** (`https://mcp.lazyads.ai/mcp`, Streamable HTTP, MCP 2026-07-28), and
 - the **`lazyads` skill**, a workflow guide with a spend-safety checklist for the agent.
 
-Create the key at [the API keys page in your Lazy Ads dashboard](https://lazyads.ai/dashboard/settings?tab=api)
-(any paid plan: **BYOA** for the bridge, **Starter and above** for the full suite with Lazy Ads
-AI), and connect your ad accounts in the same dashboard. Start a new Hermes session, then ask *"Which ad
-platforms am I connected to?"* to confirm. Until `LAZY_ADS_API_KEY` is set Hermes refuses to start the server and
-names the missing variable; no request is sent.
+Create the key in the Lazy Ads dashboard under Settings, then API Keys, by clicking Generate ([open API Keys](https://lazyads.ai/dashboard/settings?tab=api)).
+Connect your ad accounts in the same dashboard. Start a new Hermes session, then ask *"Which ad platforms am I connected to?"* to confirm. Until `LAZY_ADS_API_KEY` is set Hermes refuses to start the server and names the missing variable; no request is sent.
 
-Installing straight from this repository, without the catalog:
+Installing from the Hermes plugin catalog instead:
 
 ```bash
-hermes plugins install camerondwills/lazyads-mcp
+hermes plugins install lazyads
 ```
 
 Prefer no plugin? Add the server to `~/.hermes/config.yaml` with `trust: untrusted`, so Hermes prompts
@@ -73,31 +82,25 @@ mcp_servers:
 
 ## What you can do
 
-- "How did my campaigns do this week?"
-- "Pause anything with CPA over 2x my target."
-- "Import my live Google campaigns into Lazy Ads with tracking on."
-- "Create a Meta sales campaign at $40/day, paused, and show me before it goes live."
+- "How did my Google Ads and Meta Ads campaigns do this week?" (all plans)
+- "Pause anything with CPA over 2x my target." (paid plans)
+- "Import my live Google campaigns into Lazy Ads." (paid plans)
+- "Create a Meta sales campaign at $40/day, paused, and show me before it goes live." (paid plans)
 - "Build me a Meta campaign for my best seller." (Starter and above)
 - "Generate three creative variations for my summer sale and score them." (Starter and above)
-- "What ads is a competitor running right now?" (Starter and above)
 
-Bridge mode (39 tools, every paid plan) lets your own agent supply strategy and copy. Full mode (53 tools,
-Starter and above) adds 14 Lazy Ads AI tools. Post-create edits (`update_ad`, `update_ad_set`) write Lazy
-Ads and the live platform when supported, and fail instead of a silent database-only write. The live
-catalog is at [lazyads.ai/mcp](https://lazyads.ai/mcp#tools); workflows are in
-[`skills/lazyads/SKILL.md`](skills/lazyads/SKILL.md).
+Bridge mode (39 tools, every paid plan) lets your own agent supply strategy and copy. Full mode (51 tools, Starter and above) adds 12 Lazy Ads AI tools. After creation, `update_ad` and `update_ad_set` change Lazy Ads and the ad platform when the platform supports the field; rejected edits return an error. On Google Ads, live ad-copy edits are Search only. The current tool list is at [lazyads.ai/mcp](https://lazyads.ai/mcp#tools); workflows are in [`skills/lazyads/SKILL.md`](skills/lazyads/SKILL.md).
 
 ## Disclosure
 
 What this plugin does on your machine and with your data:
 
 - **Network.** Every tool call is an HTTPS request to `mcp.lazyads.ai` (Lazy Ads, which in turn talks to
-  the ad platforms you connected in the dashboard). Nothing else is contacted.
-- **Credential.** One API key, named `LAZY_ADS_API_KEY`. Cursor and Grok Bot take it as a plugin
-  secret and substitute `${LAZY_ADS_API_KEY}` into the request header. Hermes resolves the same
-  placeholder from its own config. The header is `Authorization: Bearer`. The plugin never reads
+  the ad platforms you connected in the dashboard). Your client contacts nothing else.
+- **Credential.** One API key, named `LAZY_ADS_API_KEY`. Cursor reads it from `LAZY_ADS_API_KEY` and substitutes it into the request header. Grok Bot
+  stores it in the custom connector's headers. Hermes resolves `${LAZY_ADS_API_KEY}` from its own config. The header is `Authorization: Bearer`. The plugin never reads
   files, keychains, or other credential stores, and the header is dropped on any cross-origin redirect.
-- **Spending.** The tools create and edit real campaigns that spend your ad budget. On Hermes the
+- **Spending.** The tools create and edit real campaigns that spend your ad budget. Direct MCP writes apply immediately on every paid plan, as do chat writes on Starter and above; Review First gates only Lazy Ads AI proposals. On Hermes the
   plugin declares `trust: untrusted` for the `lazyads` server, so Hermes asks before every
   write-capable call. Cursor and Grok Bot apply their own approval settings to MCP tools. The
   bundled skill still instructs the agent to confirm platform, objective, budget, and targeting with
@@ -112,7 +115,7 @@ Copy-ready blocks for every client: [lazyads.ai/mcp#setup](https://lazyads.ai/mc
 
 - **URL:** `https://mcp.lazyads.ai/mcp`
 - **Protocol:** MCP 2026-07-28 Streamable HTTP (stateless: no `initialize`, no `Mcp-Session-Id`)
-- **Auth:** API key from the API keys page in your Lazy Ads dashboard (any paid plan); `X-API-Key` is also accepted
+- **Auth:** In the Lazy Ads dashboard, open Settings, then API Keys, and click Generate. Free accounts can create a key for 18 read-only MCP tools; write and AI tools return an upgrade message on Free. Send `Authorization: Bearer <api-key>`; `X-API-Key` is also accepted. MCP clients have no OAuth.
 
 Cursor (`.cursor/mcp.json`) and Claude Code (`.mcp.json`):
 
@@ -135,24 +138,20 @@ Windsurf uses `serverUrl` instead of `url`. Gemini CLI uses `httpUrl`. VS Code u
 `bearer_token_env_var = "LAZY_ADS_API_KEY"` from `~/.codex/config.toml`. Claude Desktop only launches
 local processes, so bridge it with `mcp-remote` and put the header in `env`.
 
-[`skills/lazyads/SKILL.md`](skills/lazyads/SKILL.md) is the skill skills.sh installs from this repository:
-
-```bash
-npx skills add camerondwills/lazyads-mcp
-```
+ChatGPT web's custom connector and claude.ai's custom connector do not support this API-key connection. Use one of the clients documented above.
 
 ## Notes
 
-- Per-key rate limits (one-minute window): BYOA 60, Starter 30, Growth 100, Scale 500, Enterprise 1000.
-  Bursts return 429 with `Retry-After`.
+- Free rate limits: 10 reads per minute and 200 reads per rolling 24 hours, per account across all keys.
+- Paid rate limits per key, in a sliding 60-second window: BYOA 60, Starter 30, Growth 100, Scale 500. Requests over the limit return 429 with `Retry-After`.
 - LinkedIn and Reddit do not report revenue through their APIs, so ROAS can show 0 there.
-- Free accounts can onboard and browse competitor ads. Lazy Ads AI tools require Starter or above. The
+- Free accounts can onboard and use 18 read-only MCP tools. Write and AI tools return an upgrade message on Free. Lazy Ads AI tools require Starter or above. The
   REST API (`https://lazyads.ai/api/v1`) and outbound webhooks require Growth or above.
 
 ## Pricing
 
-See [lazyads.ai/pricing](https://lazyads.ai/pricing). Plans: BYOA, Starter, Growth, Scale, Enterprise.
-Fixed monthly fee, bring your own ad accounts, not a cut of ad spend.
+See [lazyads.ai/pricing](https://lazyads.ai/pricing). Plans: Free, BYOA, Starter, Growth, Scale.
+Lazy Ads never charges a percentage of your ad spend.
 
 ## Links
 
